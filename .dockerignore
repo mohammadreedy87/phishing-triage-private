@@ -1,0 +1,10 @@
+.env
+.venv/
+_pycache_/
+*.pyc
+uploads/
+*.db
+.git
+.DS_Store
+tests/
+docs/
