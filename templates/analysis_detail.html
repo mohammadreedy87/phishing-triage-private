@@ -7,7 +7,6 @@
   </div>
   <div class="d-flex gap-2">
     {% if public_mode %}<form action="{{ url_for('delete_analysis', case_id=analysis.id) }}" method="post" class="d-inline"><button class="btn btn-outline-danger btn-sm">Delete now</button></form>{% endif %}
-    {% if public_mode %}<form action="{{ url_for('delete_analysis', case_id=analysis.id) }}" method="post" class="d-inline"><button class="btn btn-outline-danger btn-sm">Delete now</button></form>{% endif %}
     <a href="{{ url_for('export_html', case_id=analysis.id) }}" class="btn btn-outline-secondary btn-sm">Export HTML</a>
     <a href="{{ url_for('export_pdf', case_id=analysis.id) }}" class="btn btn-primary btn-sm">Export PDF Report</a>
   </div>
@@ -97,5 +96,17 @@
       {% else %}<p class="text-muted small mb-0">No attachments found.</p>{% endfor %}
     </div>
   </div>
+</div>
+<div class="card card-soc p-4 mb-4">
+  <h6 class="fw-bold mb-3">Threat Intelligence (VirusTotal / AbuseIPDB)</h6>
+  {% set ip = analysis.ip_intel %}
+  <div class="small mb-2"><b>AbuseIPDB</b>: {{ ip.status }}{% if ip.ip %} | IP {{ ip.ip }} | confidence {{ ip.abuse_confidence_score }}% | reports {{ ip.total_reports }}{% endif %}</div>
+  {% for u in analysis.urls %}
+  <div class="small code-mono">VirusTotal URL {{ u.url }}: {{ u.threat_intel.status }}{% if u.threat_intel.status == 'ok' %} | malicious {{ u.threat_intel.malicious }}, suspicious {{ u.threat_intel.suspicious }}, harmless {{ u.threat_intel.harmless }}{% endif %}</div>
+  {% endfor %}
+  {% for a in analysis.attachments %}
+  <div class="small code-mono">VirusTotal file {{ a.filename }}: {{ a.threat_intel.status }}{% if a.threat_intel.status == 'ok' %} | malicious {{ a.threat_intel.malicious }}, suspicious {{ a.threat_intel.suspicious }}, harmless {{ a.threat_intel.harmless }}{% endif %}</div>
+  {% endfor %}
+  <div class="text-muted small mt-2">Example/documentation IPs (like 198.51.100.x) and unknown files return "not found" or no reports. That is normal.</div>
 </div>
 {% endblock %}
